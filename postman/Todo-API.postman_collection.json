@@ -1,0 +1,76 @@
+{
+  "info": {
+    "name": "Todo API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "todoId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Create todo",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('201 Created', () => pm.response.to.have.status(201));",
+        "const j = pm.response.json();",
+        "pm.test('has id & completed=false', () => { pm.expect(j.id).to.be.a('number'); pm.expect(j.completed).to.eql(false); });",
+        "pm.collectionVariables.set('todoId', j.id);"
+      ] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Learn Vue 3\"\n}" },
+        "url": "{{baseUrl}}/todos" }
+    },
+    {
+      "name": "Create todo - validation error",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+      ] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"\"\n}" },
+        "url": "{{baseUrl}}/todos" }
+    },
+    {
+      "name": "Get all todos",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('returns array containing created todo', () => {",
+        "  const id = Number(pm.collectionVariables.get('todoId'));",
+        "  pm.expect(pm.response.json().some(t => t.id === id)).to.be.true;",
+        "});"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/todos" }
+    },
+    {
+      "name": "Get todo by id",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('title matches', () => pm.expect(pm.response.json().title).to.eql('Learn Vue 3'));"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/todos/{{todoId}}" }
+    },
+    {
+      "name": "Mark todo as completed",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('completed = true', () => pm.expect(pm.response.json().completed).to.eql(true));"
+      ] } }],
+      "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"completed\": true\n}" },
+        "url": "{{baseUrl}}/todos/{{todoId}}" }
+    },
+    {
+      "name": "Delete todo",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+      ] } }],
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/todos/{{todoId}}" }
+    },
+    {
+      "name": "Get deleted todo -> 404",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/todos/{{todoId}}" }
+    }
+  ]
+}
